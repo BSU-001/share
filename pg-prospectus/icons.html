@@ -19,7 +19,10 @@ html,body{margin:0;background:transparent;font-family:system-ui,-apple-system,"S
 .bsu-share__icon--accent:hover{background:var(--bsu-navy)}
 .bsu-share__icon:focus-visible{outline:3px solid var(--bsu-magenta);outline-offset:2px}
 .bsu-share__icon[hidden],.bsu-share__sms[hidden]{display:none}
-.bsu-share__status{margin:8px 0 0;font-size:.8rem;min-height:1em}
+.bsu-share__status{margin:8px 0 0;font-size:.8rem;min-height:1em;overflow-wrap:anywhere;user-select:all}
+.bsu-share--white{background:#fff}
+.bsu-share--clear{background:transparent;padding:0}
+.bsu-share--white .bsu-share__wcpanel,.bsu-share--clear .bsu-share__wcpanel{border:1px solid #d9dce5}
 .bsu-share__wc>summary{list-style:none}
 .bsu-share__wc>summary::-webkit-details-marker{display:none}
 .bsu-share__wcpanel{display:flex;gap:14px;align-items:center;background:#fff;border-radius:8px;padding:12px;margin-top:10px;color:#1f2a48}
@@ -34,7 +37,7 @@ html,body{margin:0;background:transparent;font-family:system-ui,-apple-system,"S
 </style>
 </head>
 <body>
-<div class="bsu-share bsu-share--frame">
+<div class="bsu-share bsu-share--clear bsu-share--frame">
   <h3 class="bsu-share__title">Share this page</h3>
   <p class="bsu-share__intro">Know someone who&#39;d be interested? Send it their way.</p>
   <div class="bsu-share__icons">
@@ -73,7 +76,19 @@ html,body{margin:0;background:transparent;font-family:system-ui,-apple-system,"S
   var wc=document.querySelector(".bsu-share__wc");
   if(wc){var cl=wc.querySelector(".bsu-share__wcclose");cl.hidden=false;cl.addEventListener("click",function(){wc.open=false;});document.addEventListener("keydown",function(e){if(e.key==="Escape")wc.open=false;});}
   var copy=document.getElementById("bsuShareCopy"),nat=document.getElementById("bsuShareNative"),st=document.getElementById("bsuShareStatus");
-  if(navigator.clipboard&&copy){copy.hidden=false;copy.addEventListener("click",function(){navigator.clipboard.writeText(url).then(function(){st.textContent="Link copied";setTimeout(function(){st.textContent="";},2000);});});}
+  var link=url;
+  function say(m,ms){st.textContent=m;clearTimeout(say.t);if(ms)say.t=setTimeout(function(){st.textContent="";},ms);}
+  function oldCopy(){
+    var ta=document.createElement("textarea");ta.value=link;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);return ok;
+  }
+  function fail(){say("Copy this link: "+link);}
+  if(copy){copy.hidden=false;copy.addEventListener("click",function(){
+    if(navigator.clipboard&&window.isSecureContext){
+      navigator.clipboard.writeText(link).then(function(){say("Link copied",2000);},function(){oldCopy()?say("Link copied",2000):fail();});
+    }else{oldCopy()?say("Link copied",2000):fail();}
+  });}
   if(navigator.share&&nat){nat.hidden=false;nat.addEventListener("click",function(){navigator.share({title:title,text:intro,url:url}).catch(function(){});});}
 })();
 </script>
